@@ -546,6 +546,131 @@
     }
     .delete-confirm.show { display: flex; }
 
+    .notice.online {
+      background: var(--navy-soft);
+      border-color: var(--navy);
+      color: var(--navy);
+    }
+    .notice.online button {
+      border-color: var(--navy);
+      color: var(--navy);
+    }
+
+    /* Comments */
+    .comments {
+      margin-top: 24px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+    }
+
+    .comments-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 4px 10px;
+      margin-bottom: 10px;
+      font-size: 13.5px;
+      font-weight: 800;
+    }
+
+    .comments-hint {
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--muted);
+    }
+
+    .comment-list {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .comment-empty {
+      font-size: 13px;
+      color: var(--muted);
+      background: var(--surface-alt);
+      border-radius: 10px;
+      padding: 12px 14px;
+      line-height: 1.5;
+    }
+
+    .comment-item {
+      background: var(--surface-alt);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+
+    .comment-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .comment-meta strong {
+      font-size: 12.5px;
+      color: var(--text);
+    }
+
+    .comment-meta .when { flex: 1; }
+
+    .comment-del {
+      border: none;
+      background: transparent;
+      padding: 2px 4px;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--danger);
+    }
+
+    .comment-body {
+      font-size: 14px;
+      line-height: 1.6;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .comment-form {
+      margin-top: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .comment-form input,
+    .comment-form textarea {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font: inherit;
+      font-size: 14px;
+    }
+
+    .comment-form textarea {
+      min-height: 78px;
+      line-height: 1.55;
+      resize: vertical;
+    }
+
+    .comment-form-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .comment-status {
+      font-size: 12px;
+      color: var(--danger);
+      line-height: 1.4;
+    }
+
     .site-footer {
       margin-top: 26px;
       padding-top: 14px;
@@ -570,9 +695,9 @@
     </header>
 
     <div class="notice" id="noticeBar">
-      <span>
+      <span id="noticeText">
         <strong>테스트 모드 · 브라우저 임시 저장</strong><br />
-        새 글·수정·삭제·고정은 지금 보는 브라우저에만 저장되며, 방문자에게는 보이지 않습니다.
+        새 글·댓글은 지금 보는 브라우저에만 저장되며, 방문자에게는 보이지 않습니다.
       </span>
       <button id="btnReset" type="button">초기 4편으로 되돌리기</button>
     </div>
@@ -612,6 +737,22 @@
         <h2 class="detail-title" id="detailTitle"></h2>
         <div class="detail-meta" id="detailMeta"></div>
         <div class="detail-content" id="detailBody"></div>
+
+        <section class="comments" aria-label="댓글">
+          <div class="comments-head">
+            <span id="commentCount">💬 댓글 0개</span>
+            <span class="comments-hint">닉네임과 내용을 적으면 바로 달립니다</span>
+          </div>
+          <div class="comment-list" id="commentList"></div>
+          <form class="comment-form" id="commentForm">
+            <input id="cAuthor" type="text" maxlength="40" placeholder="닉네임 (예: 3학년 김학우)" />
+            <textarea id="cContent" maxlength="2000" placeholder="이 매뉴얼에 대한 의견이나 보충할 내용을 남겨 주세요."></textarea>
+            <div class="comment-form-foot">
+              <span class="comment-status" id="commentStatus"></span>
+              <button class="btn-primary" id="btnAddComment" type="submit">댓글 등록</button>
+            </div>
+          </form>
+        </section>
       </div>
       <div class="sheet-foot">
         <div class="delete-confirm" id="deleteConfirmBox">
@@ -645,6 +786,10 @@
           <select id="fCategory"></select>
         </div>
         <div class="form-group">
+          <label for="fAuthor">작성자 (닉네임)</label>
+          <input id="fAuthor" type="text" maxlength="40" placeholder="예: 학과대표 김성종 / 2학년 이학우" />
+        </div>
+        <div class="form-group">
           <label for="fTitle">제목</label>
           <input id="fTitle" type="text" placeholder="예: [공지] 개강 전 단톡방 안내 절차" />
         </div>
@@ -662,7 +807,7 @@
         </label>
       </div>
       <div class="sheet-foot" style="flex-direction:column;align-items:stretch;gap:8px;">
-        <div class="sheet-note">🧪 브라우저 임시 저장(테스트용) — 저장한 글은 이 브라우저에만 남고, 서버나 다른 방문자에게는 전송되지 않습니다.</div>
+        <div class="sheet-note" id="editorNote">🧪 브라우저 임시 저장(테스트용) — 저장한 글은 이 브라우저에만 남고, 서버나 다른 방문자에게는 전송되지 않습니다.</div>
         <div style="display:flex;gap:8px;justify-content:space-between;align-items:center;">
           <span style="font-size:12px;color:var(--muted);" id="editorStatus"></span>
           <div style="display:flex;gap:8px;">
@@ -733,11 +878,22 @@
       ]
     };
 
+    /* ---------- 서버(Google Apps Script) 설정 ---------- */
+    // Apps Script 웹앱을 배포하고 받은 주소(…/exec)를 아래 따옴표 안에 넣으면
+    // 글·댓글이 Google Sheets에 저장되는 '실시간 DB 모드'로 바뀝니다.
+    // 비워 두면 지금처럼 이 브라우저에만 저장되는 테스트 모드로 동작합니다.
+    // 예: const API_URL = "https://script.google.com/macros/s/AKfycb.../exec";
+    const API_URL = "";
+    const ONLINE = String(API_URL || "").trim().length > 0;
+
     const LS_POSTS = "scu_manual_posts_v1";
+    const LS_COMMENTS = "scu_manual_comments_v1";
+    const LS_NICK = "scu_manual_nickname";
     const LS_VIEW = "scu_manual_view";
 
     let categories = SEED_DATA.categories.slice();
     let posts = [];
+    let comments = [];
     let activeCategory = "all";
     let searchQuery = "";
     let viewMode = "cards";
@@ -756,6 +912,60 @@
 
     function getCat(id) {
       return categories.find((c) => c.id === id) || { id: id, label: "기타", emoji: "📄" };
+    }
+
+    /* ---------- 서버 통신 (API_URL이 채워졌을 때) ---------- */
+    async function apiGet() {
+      const url = API_URL + (API_URL.indexOf("?") >= 0 ? "&" : "?") + "t=" + Date.now();
+      const res = await fetch(url, { method: "GET", cache: "no-store" });
+      if (!res.ok) throw new Error("서버 응답 " + res.status);
+      const data = await res.json();
+      if (!data || data.ok !== true) throw new Error((data && data.error) || "서버 오류");
+      return data;
+    }
+
+    async function apiPost(action, payload) {
+      // CORS preflight를 피하려고 Content-Type 을 text/plain 으로 보냅니다.
+      // Apps Script 는 본문 문자열을 그대로 받아 JSON.parse 합니다.
+      const res = await fetch(API_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(Object.assign({ action: action }, payload || {})),
+        redirect: "follow"
+      });
+      if (!res.ok) throw new Error("서버 응답 " + res.status);
+      const data = await res.json();
+      if (!data || data.ok !== true) throw new Error((data && data.error) || "저장하지 못했어요");
+      return data;
+    }
+
+    async function refreshFromServer() {
+      const data = await apiGet();
+      if (Array.isArray(data.categories) && data.categories.length) categories = data.categories;
+      posts = normalize(data.posts || []);
+      comments = normalizeComments(data.comments || []);
+      sortPosts();
+      renderCategories();
+      renderPosts();
+    }
+
+    function savedNick() {
+      try { return localStorage.getItem(LS_NICK) || "학과대표"; } catch (_) { return "학과대표"; }
+    }
+
+    function setModeNotice(online) {
+      const bar = el("noticeBar");
+      if (!bar) return;
+      bar.classList.toggle("online", Boolean(online));
+      if (online) {
+        el("noticeText").innerHTML =
+          "<strong>실시간 저장 중 · Google Sheets</strong><br />새 글·댓글이 모든 방문자에게 바로 보입니다.";
+        el("btnReset").textContent = "새로고침";
+      } else {
+        el("noticeText").innerHTML =
+          "<strong>테스트 모드 · 브라우저 임시 저장</strong><br />새 글·댓글은 지금 보는 브라우저에만 저장되며, 방문자에게는 보이지 않습니다.";
+        el("btnReset").textContent = "초기 4편으로 되돌리기";
+      }
     }
 
     /* ---------- 저장소 (localStorage) ---------- */
@@ -793,6 +1003,39 @@
       return `${parts.year}-${parts.month}-${parts.day} ${parts.hour}:${parts.minute}`;
     }
 
+    function normalizeComments(list) {
+      return (list || [])
+        .filter((c) => c && c.content !== undefined && c.content !== null)
+        .map((c, i) => ({
+          id: Number.isFinite(Number(c.id)) ? Number(c.id) : i + 1,
+          post_id: Number(c.post_id),
+          author: c.author || "익명",
+          content: String(c.content || ""),
+          created_at: c.created_at || ""
+        }))
+        .sort((a, b) => a.id - b.id);
+    }
+
+    function readCommentStore() {
+      try {
+        const raw = localStorage.getItem(LS_COMMENTS);
+        if (!raw) return [];
+        const parsed = JSON.parse(raw);
+        if (parsed && Array.isArray(parsed.comments)) return normalizeComments(parsed.comments);
+      } catch (_) {}
+      return [];
+    }
+
+    function writeCommentStore() {
+      try {
+        localStorage.setItem(LS_COMMENTS, JSON.stringify({ saved_at: nowStr(), comments: comments }));
+        return true;
+      } catch (_) {
+        showToast("이 브라우저에는 저장할 수 없어요 (저장 공간 차단됨)");
+        return false;
+      }
+    }
+
     function normalize(list) {
       return list
         .filter((p) => p && typeof p.title === "string")
@@ -817,12 +1060,24 @@
       return String(body || "").split("\n").map((s) => s.trim()).filter(Boolean)[0]?.slice(0, 90) || "";
     }
 
-    /* ---------- 초기 로딩: posts.json → 없으면 내장 데이터 → 저장본 우선 ---------- */
+    /* ---------- 초기 로딩: 서버(API) → posts.json → 내장 데이터 → 저장본 우선 ---------- */
     async function boot() {
       try {
         const savedView = localStorage.getItem(LS_VIEW);
         if (savedView === "board" || savedView === "cards") viewMode = savedView;
       } catch (_) {}
+
+      if (ONLINE) {
+        try {
+          await refreshFromServer();
+          setModeNotice(true);
+          return;
+        } catch (err) {
+          console.warn("실시간 DB 연결 실패", err);
+          showToast("실시간 DB 연결에 실패해 임시 저장 모드로 엽니다");
+        }
+      }
+      setModeNotice(false);
 
       let base = SEED_DATA;
       try {
@@ -842,6 +1097,7 @@
 
       const saved = readStore();
       posts = normalize(saved ? saved.posts : base.posts);
+      comments = readCommentStore();
       sortPosts();
 
       renderCategories();
@@ -936,7 +1192,8 @@
 
           const date = document.createElement("div");
           date.className = "b-date";
-          date.textContent = (p.updated_at || "").slice(0, 10);
+          const cc = commentsOf(p.id).length;
+          date.textContent = (cc ? `💬 ${cc} · ` : "") + (p.updated_at || "").slice(0, 10);
           row.appendChild(date);
 
           board.appendChild(row);
@@ -980,7 +1237,8 @@
           const author = document.createElement("span");
           author.textContent = p.author || "학과대표";
           const dt = document.createElement("span");
-          dt.textContent = p.updated_at || p.created_at || "";
+          const cc = commentsOf(p.id).length;
+          dt.textContent = (cc ? `💬 ${cc} · ` : "") + (p.updated_at || p.created_at || "");
           foot.appendChild(author);
           foot.appendChild(dt);
           card.appendChild(foot);
@@ -1015,6 +1273,8 @@
       el("detailMeta").textContent = `작성: ${p.author || "학과대표"} · 수정: ${p.updated_at || ""}`;
       el("detailBody").textContent = p.body;
       el("btnTogglePin").textContent = p.pinned ? "고정 해제" : "📌 고정";
+      el("commentStatus").textContent = "";
+      renderComments(p.id);
       el("deleteConfirmBox").classList.remove("show");
       el("detailOverlay").classList.add("open");
       el("detailOverlay").setAttribute("aria-hidden", "false");
@@ -1026,6 +1286,126 @@
       currentPostId = null;
     }
 
+    /* ---------- 댓글 ---------- */
+    function commentsOf(postId) {
+      return comments.filter((c) => Number(c.post_id) === Number(postId));
+    }
+
+    function renderComments(postId) {
+      const list = commentsOf(postId);
+      el("commentCount").textContent = `💬 댓글 ${list.length}개`;
+      if (!el("cAuthor").value) el("cAuthor").value = savedNick();
+
+      const wrap = el("commentList");
+      wrap.innerHTML = "";
+
+      if (list.length === 0) {
+        const empty = document.createElement("div");
+        empty.className = "comment-empty";
+        empty.textContent = ONLINE
+          ? "아직 댓글이 없습니다. 첫 댓글을 남겨 보세요."
+          : "아직 댓글이 없습니다. (테스트 모드에서는 이 브라우저에만 저장됩니다)";
+        wrap.appendChild(empty);
+        return;
+      }
+
+      list.forEach((c) => {
+        const item = document.createElement("div");
+        item.className = "comment-item";
+
+        const meta = document.createElement("div");
+        meta.className = "comment-meta";
+        const who = document.createElement("strong");
+        who.textContent = c.author || "익명";
+        const when = document.createElement("span");
+        when.className = "when";
+        when.textContent = c.created_at || "";
+        const del = document.createElement("button");
+        del.type = "button";
+        del.className = "comment-del";
+        del.textContent = "삭제";
+        del.onclick = () => removeComment(c.id);
+        meta.appendChild(who);
+        meta.appendChild(when);
+        meta.appendChild(del);
+        item.appendChild(meta);
+
+        const body = document.createElement("div");
+        body.className = "comment-body";
+        body.textContent = c.content;
+        item.appendChild(body);
+
+        wrap.appendChild(item);
+      });
+    }
+
+    async function addComment() {
+      if (!currentPostId) return;
+      const author = (el("cAuthor").value || "").trim() || "익명";
+      const content = (el("cContent").value || "").trim();
+      if (!content) {
+        el("commentStatus").textContent = "댓글 내용을 입력해 주세요.";
+        el("cContent").focus();
+        return;
+      }
+      try { localStorage.setItem(LS_NICK, author); } catch (_) {}
+
+      if (ONLINE) {
+        el("commentStatus").textContent = "등록 중...";
+        try {
+          await apiPost("create_comment", { post_id: currentPostId, author: author, content: content });
+          const keepId = currentPostId;
+          await refreshFromServer();
+          if (keepId) openDetail(keepId);
+          el("cContent").value = "";
+          el("commentStatus").textContent = "";
+          showToast("댓글을 등록했어요");
+        } catch (err) {
+          el("commentStatus").textContent = "등록 실패: " + err.message;
+        }
+        return;
+      }
+
+      const nextId = comments.reduce((m, c) => Math.max(m, Number(c.id) || 0), 0) + 1;
+      comments.push({
+        id: nextId,
+        post_id: currentPostId,
+        author: author,
+        content: content,
+        created_at: nowStr()
+      });
+      if (!writeCommentStore()) { el("commentStatus").textContent = "저장하지 못했어요."; return; }
+
+      renderComments(currentPostId);
+      renderPosts();
+      el("cContent").value = "";
+      el("commentStatus").textContent = "";
+      showToast("댓글을 저장했어요 (이 브라우저에만)");
+    }
+
+    async function removeComment(id) {
+      if (!window.confirm("이 댓글을 삭제할까요?")) return;
+      const keepId = currentPostId;
+
+      if (ONLINE) {
+        try {
+          await apiPost("delete_comment", { id: id });
+          await refreshFromServer();
+          if (keepId) openDetail(keepId);
+          showToast("댓글을 삭제했어요");
+        } catch (err) {
+          showToast("삭제 실패: " + err.message);
+        }
+        return;
+      }
+
+      comments = comments.filter((c) => Number(c.id) !== Number(id));
+      if (!writeCommentStore()) return;
+      renderComments(keepId);
+      renderPosts();
+      showToast("댓글을 삭제했어요");
+    }
+
     /* ---------- 글쓰기 / 수정 ---------- */
     function openEditor(post) {
       editingPostId = post ? post.id : null;
@@ -1035,6 +1415,10 @@
       el("fSummary").value = post ? (post.summary || "") : "";
       el("fBody").value = post ? post.body : "";
       el("fPinned").checked = post ? Boolean(post.pinned) : false;
+      el("fAuthor").value = post ? (post.author || "") : savedNick();
+      el("editorNote").textContent = ONLINE
+        ? "🌐 실시간 저장 — 저장하면 Google Sheets에 기록되어 모든 방문자에게 바로 보입니다."
+        : "🧪 브라우저 임시 저장(테스트용) — 저장한 글은 이 브라우저에만 남고, 서버나 다른 방문자에게는 전송되지 않습니다.";
       el("editorStatus").textContent = "";
       el("editorOverlay").classList.add("open");
       el("editorOverlay").setAttribute("aria-hidden", "false");
@@ -1047,30 +1431,58 @@
       editingPostId = null;
     }
 
-    function savePost() {
+    async function savePost() {
       const title = el("fTitle").value.trim();
       const body = el("fBody").value.trim();
       let summary = el("fSummary").value.trim();
       const category = el("fCategory").value;
       const pinned = el("fPinned").checked ? 1 : 0;
+      const author = (el("fAuthor").value || "").trim() || "학과대표";
 
       if (!title || !body) {
         el("editorStatus").textContent = "제목과 본문을 입력해 주세요.";
         return;
       }
       if (!summary) summary = firstLine(body);
+      try { localStorage.setItem(LS_NICK, author); } catch (_) {}
+
+      const wasEditing = Boolean(editingPostId);
+      const editId = editingPostId;
+
+      if (ONLINE) {
+        el("editorStatus").textContent = "저장 중...";
+        try {
+          if (wasEditing) {
+            await apiPost("update_post", {
+              id: editId, category: category, title: title, summary: summary,
+              body: body, pinned: pinned, author: author
+            });
+          } else {
+            await apiPost("create_post", {
+              category: category, title: title, summary: summary,
+              body: body, pinned: pinned, author: author
+            });
+          }
+          await refreshFromServer();
+          closeEditor();
+          showToast(wasEditing ? "글을 수정했어요" : "새 글을 저장했어요");
+        } catch (err) {
+          el("editorStatus").textContent = "저장 실패: " + err.message;
+        }
+        return;
+      }
 
       const ts = nowStr();
-      const wasEditing = Boolean(editingPostId);
 
       if (wasEditing) {
-        const p = posts.find((x) => x.id === editingPostId);
+        const p = posts.find((x) => x.id === editId);
         if (!p) { el("editorStatus").textContent = "글을 찾을 수 없습니다."; return; }
         p.category = category;
         p.title = title;
         p.summary = summary;
         p.body = body;
         p.pinned = pinned;
+        p.author = author;
         p.updated_at = ts;
       } else {
         const nextId = posts.reduce((m, p) => Math.max(m, p.id), 0) + 1;
@@ -1081,7 +1493,7 @@
           summary: summary,
           body: body,
           pinned: pinned,
-          author: "학과대표",
+          author: author,
           created_at: ts,
           updated_at: ts
         });
@@ -1091,7 +1503,7 @@
       if (!writeStore()) return;
       closeEditor();
       renderPosts();
-      showToast(wasEditing ? "글을 수정했어요" : "새 글을 저장했어요");
+      showToast(wasEditing ? "글을 수정했어요 (이 브라우저에만)" : "새 글을 저장했어요 (이 브라우저에만)");
     }
 
     /* ---------- 이벤트 연결 ---------- */
@@ -1123,14 +1535,29 @@
       openEditor(p);
     };
 
-    el("btnTogglePin").onclick = () => {
+    el("btnTogglePin").onclick = async () => {
       const p = posts.find((x) => x.id === currentPostId);
       if (!p) return;
-      p.pinned = p.pinned ? 0 : 1;
+      const nextPinned = p.pinned ? 0 : 1;
+      const keepId = p.id;
+
+      if (ONLINE) {
+        try {
+          await apiPost("update_post", { id: keepId, pinned: nextPinned });
+          await refreshFromServer();
+          openDetail(keepId);
+          showToast(nextPinned ? "상단에 고정했어요" : "고정을 해제했어요");
+        } catch (err) {
+          showToast("변경 실패: " + err.message);
+        }
+        return;
+      }
+
+      p.pinned = nextPinned;
       sortPosts();
       if (!writeStore()) return;
       renderPosts();
-      openDetail(p.id);
+      openDetail(keepId);
       showToast(p.pinned ? "상단에 고정했어요" : "고정을 해제했어요");
     };
 
@@ -1140,10 +1567,28 @@
     el("btnCancelDelete").onclick = () => {
       el("deleteConfirmBox").classList.remove("show");
     };
-    el("btnConfirmDelete").onclick = () => {
+    el("btnConfirmDelete").onclick = async () => {
       const id = currentPostId;
       if (!id) return;
+
+      if (ONLINE) {
+        el("btnConfirmDelete").textContent = "삭제 중...";
+        try {
+          await apiPost("delete_post", { id: id });
+          await refreshFromServer();
+          closeDetail();
+          showToast("글을 삭제했어요");
+        } catch (err) {
+          showToast("삭제 실패: " + err.message);
+        } finally {
+          el("btnConfirmDelete").textContent = "삭제 확인";
+        }
+        return;
+      }
+
       posts = posts.filter((p) => p.id !== id);
+      comments = comments.filter((c) => Number(c.post_id) !== Number(id));
+      writeCommentStore();
       if (!writeStore()) return;
       closeDetail();
       renderPosts();
@@ -1152,12 +1597,27 @@
 
     el("btnSavePost").onclick = savePost;
 
-    el("btnReset").onclick = () => {
+    el("btnReset").onclick = async () => {
+      if (ONLINE) {
+        try {
+          await refreshFromServer();
+          showToast("최신 내용으로 새로고침했어요");
+        } catch (err) {
+          showToast("새로고침 실패: " + err.message);
+        }
+        return;
+      }
       if (!window.confirm("이 브라우저에 저장한 내용을 지우고 처음 4편으로 되돌릴까요?")) return;
       clearStore();
+      try { localStorage.removeItem(LS_COMMENTS); } catch (_) {}
       boot();
       showToast("처음 4편으로 되돌렸어요");
     };
+
+    el("commentForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      addComment();
+    });
 
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape") {
